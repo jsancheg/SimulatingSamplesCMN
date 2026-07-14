@@ -1,0 +1,8 @@
+
+library(stringi) # to use stri_compare
+library(targets) # to use targets and build a pipeline
+library(stats) # to use multinomial distribution rmultinom
+library(mclust) # unmap
+library(DIRECT) # to use the mixture normal simulation function
+library(plotly)
+library(dplyr)

@@ -1,0 +1,10 @@
+project:
+  type: default
+
+bibliography: references.bib
+csl: american-statistical-association.csl
+
+format:
+  html:
+    theme: cosmo
+    toc: true

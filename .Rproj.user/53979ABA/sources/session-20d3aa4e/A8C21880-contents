@@ -1,0 +1,85 @@
+
+
+SimGClasses <- function(mug, sg, pig, nobservations, alphag, etag)
+{
+  #--------------------------------------------------------------------------------------------
+  # Function:SimGClasses
+  # Description: Function that generate G classes that allow contaminated samples from a
+  # mixtures of contaminated Gaussian distributions.
+  #
+  # Parameters:
+  # mug: matrix that contains the mean whose length is the number of classes
+  # sg:  array that contains the covariance variance matrix. The array has deep G
+  # pig: vector that contain the percentage of observations that belong for each class.
+  #        The length of the vector is the number of classes
+  # nobservations: Number of observations that will be generated from the contaminated multivariate Gaussian
+  # ptraininf: Percentage of the generated sample used as training data
+  # alphag: The percentage of contaminated samples in each class. The lengh of this vector is g
+  # eta: The dispersion factor for each class
+  #--------------------------------------------------------------------------------------------
+
+  output <- list()
+  check_pi <- check_variable(pig)
+  check_mu <- check_variable(mug)
+  check_sg <- check_variable(sg)
+  check_alpha <- check_variable(alphag)
+  check_eta <- check_variable(etag)
+
+  if (stri_compare(check_pi$type,"Numeric vector" ) == 0) {
+    G = length(pi)
+
+  # Identifying the number of variables p
+  if(stri_compare(check_mu$type, "Numeric vector") == 0)
+    p <- check_mu$length    
+  if (stri_compare(check_mu$type, "Numeric matrix") == 0)
+    p <- check_mu$length
+  }
+
+    # Define the matrix that will contains the generated dataset
+  X <- matrix(0.0, ncol = p, nrow = nobservations)
+  
+  # Validate parameters
+  if(sum(pig)!=1) stop("Sum of all class proportions do not sum 1")
+  if(any(pig<0) | any(pig>1) ) stop("The proportion of any of the classes is not a probability")
+  if( any(alphag<0) | any(alphag>1)) stop("alpha tabkes values outside the interval (0,1)")
+  if( any(etag<1)) stop("eta the inflation factor has to be greater than 1")
+  if( stri_compare(check_sg$type, "Numeric vector") ==0) stop("Parameter variance covariance matrix should be a matrix ry")
+  G <- length(pig)
+    # l contains the multinormal sample
+  l <- sample(1:G, nobservations, replace = TRUE, prob = pig)
+  # v a vector that will storage which observations are contaminated 
+    v <-sapply(1:nobservations,function(i) {
+    rbinom(1,1,1-alphag[l[i]])
+  })
+     # mg: counting the number of elements per class
+    mg <- sapply(1:G, function(x) {sum(l==x)})
+   
+    # case sg is a numeric vector
+    if(check_sg$dimension == 2){
+      for (i in 1:nobservations)    
+        if(v[i] == 1) {
+          X[i,] <- rMVNorm(1,mug[,l[i]],sg)
+        } else if (v[i] == 0) {
+          X[i,]  <- rMVNorm(1,mug[,l[i]],etag[l[i]] * sg )
+        }
+      
+    } else if(check_sg$dimension == 3){
+      for (i in 1:nobservations)    
+        if(v[i] == 1) {
+          X[i,] <- rMVNorm(1,mug[,l[i]],sg[,,l[i]])
+        } else if (v[i] == 0) {
+          X[i,]  <- rMVNorm(1,mug[,l[i]],etag[l[i]] * sg[,,l[i]] )
+        }
+    
+      colnames(X)<- paste("X",1:p,sep="")
+      
+         
+    }
+    output <- list(
+      X = X, label = l, v = v
+    )
+    
+    return(output)
+    
+}
+

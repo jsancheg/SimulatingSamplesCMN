@@ -1,0 +1,69 @@
+
+
+check_variable <- function(var)
+{
+  #--------------------------------------------------------------------------------------------
+  # Function:check_variable
+  # Description: Function that check if the variable is a vector, matrix, or array
+  #
+  # Parameters:
+  # var: variable
+  #
+  # Output
+  # List with the following elements
+  # numeric: it is numeric
+  # length: dimension of the vector
+  # width: number of columns
+  # deep: number of layers of the array
+  #
+  #--------------------------------------------------------------------------------------------
+
+  # Step 1: check if the variable is numeric
+  if(!is.numeric(var)){
+    return( list(
+      is_numeric = FALSE,
+      type = "Not numeric",
+      dimension = NA,
+      length = 0,
+      width = 0,
+      deep = 0
+    ))
+  }
+
+  # Step 2: Extract dimensions
+  d <- dim(var)
+
+  # Case 1: Vector (1D)
+    if (is.null(d)) {
+      return(list(
+      is_numeric = TRUE,
+      type = "Numeric vector",
+      dimension = 1,
+      length = length(var),
+      width = 0,
+      deep = 0
+      ))
+    }
+
+  # Case 2: Matrix (2D)
+  if (length(d) == 2){
+    return(list(
+      is_numeric = TRUE,
+      type = "Numeric matrix",#
+      dimension = 2,
+      length = d[1],
+      width = d[2],
+      deep = 0
+    ))
+  }
+
+  # Case 3: G-dimensional array
+  return(list(
+    is_numeric = TRUE,
+    type = paste0("Numeric ", length(d), "D array"),
+    dimension = length(d),
+    length = d[1],
+    width = d[2],
+    deep = d[3]
+  ))
+}

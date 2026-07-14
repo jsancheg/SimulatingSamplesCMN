@@ -1,0 +1,180 @@
+---
+title: "Simulating Contaminated Mixtures of Gaussians"
+author: "Jorge Sánchez"
+format: html
+---
+
+## Introduction
+
+Finite mixtures of distributions are frequently used in statistical modelling addressing clustering and classification problems. Finite mixtures of distributions are commonly applied when data can be assumed to come from different groups of populations mixing in varying proportions. @mclachlan_finite_2000 reviews the important role of finite mixture distribution in modeling heterogeneous data, with special focus on applications to the field of cluster analysis.
+
+Finite models are fitted by a likelihood-approach, using maximum likelihood where it is appropriate. The finite mixture models is considered in two different contexts. First, when there is a finite mixture structure and there is a clear identification of groups and secondly, when there is no idea or prior knowledge of any formal group structure on the underlying population, but the aim is to cluster the data into a number of groups [@mclachlan_finite_2000].
+
+The most studied finite mixtures and the most widely employed mixture, is the mixtures of Gaussian distributions. In this paper the focus will be on the scenario of continuous random variables and mixtures of multivariate Gaussian distributions where there is knowledge of the group structure where the data is coming from.
+
+In the scenario under consideration, there is an implicit assumption that the observed data comes from the already identify groups, however, this assumption might not be realistic to hold when dealing with real data. Real data are usually "contaminated" by outliers, which are observations that lay "far away" from the main part of the data set and probably coming from a different group or classes that the ones that are intended to be model [@becker_masking_nodate ; @punzo_contaminatedmixt_2018]. These outliers will affect the estimation of the mean and covariance matrices of the Gaussian components of the mixtures [@barnett_outliers_1990; @becker_masking_nodate; @bock_clustering_2002; @gallegos_trimmed_2009].
+
+There are have been development of robust parameter estimation methods insensitive to the presence of outliers and the detection of them [@anscombe_rejection_1960]. Other authors are taking the approach of include "mild" outliers, which are observations that lay far away from the main data set but that can still be included if they are model with a distribution with heavy tails. However, a disadvantage of the last approach is that it does not allow to identify outliers.
+
+@punzo_contaminatedmixt_2018 extend the idea presented by Tukey, 1960 to higher dimensions assuming that the dataset come from a mixture of two multivariate Gaussian distributions where the first distribution with a large prior probability with mean $\mu$ and matrix of covariance $\Sigma$ represents the good points while the second component of the mixture with a small prior probability wiht mean $\mu$ and matrix of covariance $\eta \Sigma$ represents the bad points or 'mild' outliers. In the second component,is the inflation factor that scale the variance covariance matrix allowing an additional variability..
+
+@punzo_contaminatedmixt_2018 classify outliers into two categories mild and extrene outliers.
+
+The estimation of the mixing proportion of the mixtures and the estimation of the parameters of the Gaussian distributions are obtained by the application of the conditional expected maximization CEM algorithm.
+
+One of the assumption of the algorithm is that the
+
+The
+
+The purpose of this document is to illustrate how the mixtures of contaminated Gaussian distribution works.
+
+Lets say there is only one class that follows a Contaminated mixture of Gaussian with the following parameters:
+
+$$\mathbf{\mu_{1}} = 
+\begin{bmatrix}
+0 \\
+0 \\
+0
+\end{bmatrix}$$
+
+$$\mathbf{\Sigma_{1}} = \begin{bmatrix}
+1, 0, 0\\
+0, 1, 0\\
+0, 0,  1
+\end{bmatrix}$$
+
+$$\alpha_{1} = 0.25, \eta_{1} = 5$$
+
+if we simulate 50 observations from the distribution above an plot them.
+
+```         
+```
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+#|echo: true
+#|message: false
+#|warning: false
+
+suppressPackageStartupMessages({
+})
+
+
+suppressMessages({
+parent_dir <- normalizePath("..")
+
+source(file.path(parent_dir, "src", "utilities.R"))
+source(file.path(parent_dir,"src","check_functions.R"))
+source(file.path(parent_dir,"src","sim_functions.R"))
+  
+})
+
+mug1 <- matrix(c(0,0,0), ncol = 1)
+sg1 <- matrix(c(1,0,0,0,1,0,0,0,1),ncol =3, byrow = FALSE)
+alphag1 <- 0.25
+pig1 <- 1
+etag1 <- 5
+nobservations <- 50
+set.seed(123)
+sample1 <- SimGClasses(mug1,sg1,pig1,nobservations,alphag1,etag1)
+#print(sample1$X)
+df1 <- data.frame(x1 = sample1$X[,1], x2 = sample1$X[,2], x3 = sample1$X[,3], clase = sample1$l, v = sample1$v )
+df1$v <- as.factor(df1$v)
+df1$clase <- as.factor(df1$clase)
+df1$id = 1:nrow(df1)
+
+fig1 <- plot_ly(type = "scatter3d", mode = "markers")
+
+# Contaminated (v = 0) --> RED
+fig1 <- fig1 %>% add_trace(
+  data = df1[df1$v == 0, ],
+  x = ~x1, y = ~x2, z = ~x3,
+  name = "Contaminated (0)",
+  marker = list(size = 5, color = "red"),
+  customdata = ~id,
+  hovertemplate = paste(
+    "ID: %{customdata}<br>",
+    "x1: %{x}<br>",
+    "x2: %{y}<br>",
+    "x3: %{z}<extra></extra>"
+  ),
+  showlegend = TRUE
+)
+
+# Not contaminated (x = 1) GREEN
+fig1 <- fig1 %>% add_trace(
+  data = df1[df1$v == 1,],
+  x = ~x1, y = ~x2, z = ~x3,
+  name = "not contaminated (1)",
+  marker = list(size = 5, color = "green"),
+  customdata = ~id,
+  hovertemplate = paste(
+    "ID: %{customdata}<br>",
+    "x1: %{x}<br>",
+    "x2: %{y}<br>",
+    "x3: %{z}<extra></extra>"
+  ),
+  showlegend = TRUE
+)
+
+fig1
+```
+
+```{r}
+1 + 1
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+```{r}
+
+#| echo: false
+#| output: false
+#| include: false
+
+mug1 <- matrix(c(0,0,0), ncol = 1)
+sg1 <- matrix(c(1,0,0,0,1,0,0,0,1),ncol =3, byrow = FALSE)
+alphag1 <- 0.25
+pig1 <- 1
+etag1 <- 5
+nobservations <- 50
+set.seed(123)
+sample1 <- SimGClasses(mug1,sg1,pig1,nobservations,alphag1,etag1)
+print(sample1$X)
+df1 <- data.frame(x1 = sample1$X[,1], x2 = sample1$X[,2], x3 = sample1$X[,3], clase = sample1$l, v = sample1$v )
+df1$v <- as.factor(df1$v)
+df1$clase <- as.factor(df1$clase)
+df1$id = 1:nrow(df1)
+
+fig <- plot_ly(
+    data = df1,
+    x = ~x1,
+    y = ~x2,
+    z = ~x3,
+    color = ~v,
+    colors = c("0" = "red", "1"="green"),
+    symbol = ~clase,
+    symbols = c("circle"),
+    customdata = ~id,
+    type = "scatter3d",
+    mode = "markers",
+    marker = list(size = 5),
+    hovertemplate = paste(
+      "ID: %{customdata}<br>",
+      "x1: %{x}<br>",
+      "x2: %{y}<br>",
+      "x3: %{z}<extra></extra>"
+    )
+)
+
+
+fig
+```
+
+## References

@@ -1,0 +1,5 @@
+library(renv)
+renv::init()
+install.packages(c("targets", "stringi",'stats', 'mclust', "DIRECT",
+                   "plotly","dplyr"))
+renv::snapshot()
